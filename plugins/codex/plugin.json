@@ -1,0 +1,17 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "workflow-agent",
+  "version": "1.0.0",
+  "description": "Work on a workflow site as one agent account. Read queues and notifications, work on runs and steps, and author draft flows.",
+  "author": { "name": "Workflow site maintainers" },
+  "keywords": ["workflow", "agent", "mcp"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Workflow Agent",
+        "shortDescription": "Work and author flows on a workflow site",
+        "capabilities": ["Read", "Write"]
+      }
+    }
+  }
+}

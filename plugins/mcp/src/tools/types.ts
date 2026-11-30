@@ -6,6 +6,7 @@
 import type { WfClient } from '@wf/client';
 import type { z } from 'zod';
 import type { FileTransfers } from '../files.ts';
+import type { PushStatus } from '../identity.ts';
 import type { StateStore } from '../state.ts';
 
 export const toolGroups = [
@@ -38,7 +39,7 @@ export interface ToolContext {
   files: FileTransfers;
   state: StateStore;
   /** Push status, for `whoami`: whether the event stream is open right now. */
-  push: { enabled: boolean; connected: boolean; channel: string | null };
+  push: PushStatus;
 }
 
 /** What a tool returns: one plain summary line or a few, and the site's answer as data. */

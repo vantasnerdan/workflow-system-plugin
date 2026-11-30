@@ -33,20 +33,29 @@ const env = (extra: Record<string, string> = {}) => ({
 /** The steps whose calls lane L7 answers; the stand-in answers every other area as not built. */
 const L7_STEPS = ['check', 'read queue', 'read map (summary)', 'read map (mermaid)', 'claim', 'attempt with evidence', 'start a run'];
 
-describe('US-D-1 install into Claude Code: the plugin passes the conformance script', () => {
-  it('passes the queue, map, claim, attempt and run start steps with the single file the Claude Code plugin installs', async () => {
-    const bundle = resolve(join(import.meta.dirname, '../../claude-code/server/wf-agent.mjs'));
-    const lines: string[] = [];
-    const reports = await runConformance({ env: env(), command: process.execPath, args: [bundle, 'serve'], log: (l) => lines.push(l) });
-    const outcome = Object.fromEntries(reports.map((r) => [r.step, r.outcome]));
-    for (const step of L7_STEPS) expect(outcome[step], lines.join('\n')).toBe('pass');
-    for (const r of reports.filter((x) => !L7_STEPS.includes(x.step)))
-      expect(['not_built', 'skipped'], lines.join('\n')).toContain(r.outcome);
-    expect(site.requests.every((r) => r.userAgent === 'wf-plugin/claude-code/1.0.0')).toBe(true);
-    // Not a full pass on a site where some parts are not built, unless that is allowed explicitly.
-    expect(conformancePassed(reports, false)).toBe(false);
-    expect(conformancePassed(reports, true)).toBe(true);
-  }, 60_000);
+describe('US-D-1 the installed plugins pass the shared conformance script', () => {
+  it.each(['claude-code', 'codex'])(
+    '%s passes queue, map, claim, attempt and run start steps using its installed bundle',
+    async (harness) => {
+      const bundle = resolve(join(import.meta.dirname, `../../${harness}/server/wf-agent.mjs`));
+      const lines: string[] = [];
+      const reports = await runConformance({
+        env: env({ WF_HARNESS: harness }),
+        command: process.execPath,
+        args: [bundle, 'serve'],
+        log: (l) => lines.push(l),
+      });
+      const outcome = Object.fromEntries(reports.map((r) => [r.step, r.outcome]));
+      for (const step of L7_STEPS) expect(outcome[step], lines.join('\n')).toBe('pass');
+      for (const r of reports.filter((x) => !L7_STEPS.includes(x.step)))
+        expect(['not_built', 'skipped'], lines.join('\n')).toContain(r.outcome);
+      expect(site.requests.every((r) => r.userAgent === `wf-plugin/${harness}/1.0.0`)).toBe(true);
+      // Not a full pass on a site where some parts are not built, unless that is allowed explicitly.
+      expect(conformancePassed(reports, false)).toBe(false);
+      expect(conformancePassed(reports, true)).toBe(true);
+    },
+    60_000,
+  );
 
   it('reports a failed step instead of hiding it', async () => {
     const reports = await runConformance({

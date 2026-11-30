@@ -1,0 +1,10 @@
+{
+  "name": "workflow-site-codex",
+  "interface": { "displayName": "Workflow Site" },
+  "plugins": [
+    {
+      "name": "workflow-agent",
+      "source": { "source": "local", "path": "./plugins/codex" }
+    }
+  ]
+}

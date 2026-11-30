@@ -10,10 +10,11 @@
  * Exit codes of `check` and `login`: 0 connected; 2 not configured; 3 site unreachable; 4 key
  * revoked or expired; 5 paused or suspended; 6 any other refusal.
  */
+import { pathToFileURL } from 'node:url';
 import { createClient, isWfError } from '@wf/client';
 import { ConfigError, KEY_PATTERN, loadConfig, normaliseSite, saveLogin } from './config.ts';
 import { connectionCheck, describeIdentity, identityOf } from './identity.ts';
-import { serve } from './mcp.ts';
+import { pushStatus, serve } from './mcp.ts';
 import { describeError } from './refusal.ts';
 import { PLUGIN_VERSION } from './version.ts';
 
@@ -64,14 +65,14 @@ export async function check(args: string[], io: Io = defaultIo): Promise<number>
       ...(io.fetch ? { fetch: io.fetch } : {}),
     });
     const { who, meta } = await connectionCheck(client);
-    const push = { enabled: config.push, connected: false, channel: config.push ? 'notifications/claude/channel' : null };
+    const push = pushStatus(config);
     if (args.includes('--json'))
       io.out(
         JSON.stringify({ site: config.site, plugin_version: PLUGIN_VERSION, user_agent: config.userAgent, whoami: who, meta }, null, 2),
       );
     else {
       io.out(describeIdentity(who, meta, config.site, push, config.harness).join('\n'));
-      if (config.push)
+      if (push.channel)
         io.out('Push: when the server runs inside the harness it holds the event stream open and forwards new items as channel messages.');
     }
     return who.paused || who.suspended ? EXIT.paused : EXIT.ok;
@@ -143,7 +144,8 @@ export async function main(argv: string[], io: Io = defaultIo): Promise<number> 
   return command === 'help' || command === '--help' ? EXIT.ok : EXIT.refused;
 }
 
-if (import.meta.main) {
+const entry = process.argv[1];
+if (import.meta.main ?? (entry && pathToFileURL(entry).href === import.meta.url)) {
   const code = await main(process.argv.slice(2));
   if (code >= 0) process.exitCode = code;
 }

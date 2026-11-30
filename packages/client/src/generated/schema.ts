@@ -3109,6 +3109,7 @@ export interface components {
       items: components['schemas']['Items5'];
       /** @enum {string} */
       kind: 'decision' | 'preapproval';
+      member: components['schemas']['Member'];
       reason: string;
       round: number;
       /**
@@ -4429,6 +4430,8 @@ export interface components {
       publish: boolean;
       who_can_change: components['schemas']['WhoCanChange2'];
     };
+    /** @description The member of the approver list this decision counts for, as a subject key: account:<id>, role:<id>, role#<key>, group:<id>, group#<key> or org:<id>; null for a decision of an earlier round */
+    Member: string | null;
     /** @enum {string} */
     MissingPermission:
       | 'author'
@@ -19619,6 +19622,13 @@ export interface operations {
               outcomes: string[];
               version: number;
             };
+            /** @description Approval steps: everyone who may decide (the approver list, mandatory members and deputies), each by name, decided or not; empty for any other step */
+            deciders: {
+              /** @description The member as a subject key, as an approval decision names it: account:<id>, role:<id>, role#<key>, group:<id>, group#<key> or org:<id> */
+              member: string;
+              /** @description Display name of the person, role, group or organisation; only its kind when the caller may not know it */
+              name: string;
+            }[];
             files: components['schemas']['Items'];
             gate: {
               /** @description The gate in plain words, one line per clause */

@@ -9,6 +9,10 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import {
   agentInterfaceDoc,
+  codexAuthorSkillPath,
+  codexPluginFiles,
+  codexSkillPath,
+  codexWorkAQueueSkill,
   docPath,
   listPluginFiles,
   pluginFiles,
@@ -81,9 +85,20 @@ describe('US-D-1 install into Claude Code with only the site address and the key
 });
 
 describe('US-D-8 the interface is documented with every call, field, error and notification type', () => {
-  it('the documentation page and the work-a-queue skill are current', () => {
+  it('keeps the documentation page and both work-a-queue skills current', () => {
     expect(readFileSync(docPath, 'utf8') === agentInterfaceDoc()).toBe(true);
     expect(readFileSync(skillPath, 'utf8')).toBe(workAQueueSkill());
+    expect(readFileSync(codexSkillPath, 'utf8')).toBe(codexWorkAQueueSkill());
+    expect(readFileSync(codexAuthorSkillPath, 'utf8')).toBe(readFileSync(join(pluginDir, 'skills/author-a-flow/SKILL.md'), 'utf8'));
+  });
+
+  it('documents every file in the Codex package', () => {
+    const files = listPluginFiles(join(pluginsRoot, 'codex'));
+    expect(files).toEqual(Object.keys(codexPluginFiles).sort());
+    const doc = readFileSync(docPath, 'utf8');
+    const codexSection = doc.split('## Files the Codex plugin installs\n')[1]?.split('\n## Files the Claude Code plugin installs')[0];
+    expect(codexSection).toBeDefined();
+    for (const file of files) expect(codexSection).toContain(`| \`${file}\` |`);
   });
 
   it('the plugins import nothing from the workspace except the client', () => {
