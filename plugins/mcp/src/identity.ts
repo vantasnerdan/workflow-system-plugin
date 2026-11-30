@@ -14,6 +14,7 @@ export interface PushStatus {
   enabled: boolean;
   connected: boolean;
   channel: string | null;
+  resource: string | null;
 }
 
 export function identityOf(who: Whoami): Identity {
@@ -39,6 +40,10 @@ export function notificationText(who: Whoami, push: PushStatus, harness: string)
   if (!push.enabled) return 'inbox only (push is turned off with WF_PUSH=off); read it with inbox_read or changes_since';
   if (push.channel && push.connected) {
     return `inbox, plus push: new items are forwarded as ${push.channel} messages (visible in ${harness} sessions that enable the channel); the inbox stays complete`;
+  }
+  if (push.resource) {
+    const subscription = push.connected ? 'the event stream is open' : 'the event stream opens when an MCP client subscribes';
+    return `inbox and unread tool hints, plus MCP resource updates for ${push.resource} subscribers (${subscription})`;
   }
   if (push.connected) return 'inbox, plus push: the event stream is open; the inbox stays complete';
   return `inbox only for now (the event stream is not connected; site reports "${who.notification_mode}"); read it with inbox_read or changes_since`;

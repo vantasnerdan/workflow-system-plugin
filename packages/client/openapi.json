@@ -214101,6 +214101,13 @@
                             ],
                             "description": "The member a deputy decided for"
                           },
+                          "member": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The member of the approver list this decision counts for, as a subject key: account:<id>, role:<id>, role#<key>, group:<id>, group#<key> or org:<id>; null for a decision of an earlier round"
+                          },
                           "kind": {
                             "type": "string",
                             "enum": [
@@ -214165,6 +214172,7 @@
                           "round",
                           "approver",
                           "actingFor",
+                          "member",
                           "kind",
                           "decision",
                           "reason",
@@ -214173,6 +214181,27 @@
                           "createdAt"
                         ]
                       }
+                    },
+                    "deciders": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "member": {
+                            "type": "string",
+                            "description": "The member as a subject key, as an approval decision names it: account:<id>, role:<id>, role#<key>, group:<id>, group#<key> or org:<id>"
+                          },
+                          "name": {
+                            "type": "string",
+                            "description": "Display name of the person, role, group or organisation; only its kind when the caller may not know it"
+                          }
+                        },
+                        "required": [
+                          "member",
+                          "name"
+                        ]
+                      },
+                      "description": "Approval steps: everyone who may decide (the approver list, mandatory members and deputies), each by name, decided or not; empty for any other step"
                     },
                     "files": {
                       "type": "array",
@@ -214756,6 +214785,7 @@
                     "my_draft",
                     "gate",
                     "approvals",
+                    "deciders",
                     "files",
                     "participants",
                     "timers",
@@ -227808,6 +227838,13 @@
                           ],
                           "description": "The member a deputy decided for"
                         },
+                        "member": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "description": "The member of the approver list this decision counts for, as a subject key: account:<id>, role:<id>, role#<key>, group:<id>, group#<key> or org:<id>; null for a decision of an earlier round"
+                        },
                         "kind": {
                           "type": "string",
                           "enum": [
@@ -227872,6 +227909,7 @@
                         "round",
                         "approver",
                         "actingFor",
+                        "member",
                         "kind",
                         "decision",
                         "reason",

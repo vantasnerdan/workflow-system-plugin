@@ -1,0 +1,9 @@
+{
+  "name": "workflow-agent",
+  "mcpServers": {
+    "workflow": {
+      "command": "node",
+      "env_vars": ["WF_SITE", "WF_AGENT_KEY", "WF_PUSH", "WF_STATE_DIR", "XDG_CONFIG_HOME", "XDG_STATE_HOME"]
+    }
+  }
+}

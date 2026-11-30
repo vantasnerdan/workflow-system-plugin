@@ -1,7 +1,6 @@
 /**
- * Builds the single-file server the harness plugins run: `plugins/claude-code/server/wf-agent.mjs`, and
- * the same file in `plugins/grokbot/server/wf-agent.mjs`, from `src/cli.ts` with every dependency inside, so an installer needs only Node.js 24 (no install
- * step, no package registry). `pnpm --filter @wf/agent-mcp bundle`; a test checks the files are current.
+ * Builds the same single-file server for Claude Code, Codex and Grok Bot from `src/cli.ts`.
+ * Every plugin package is self-contained. `pnpm --filter @wf/agent-mcp bundle` refreshes all three copies.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -11,7 +10,7 @@ import { build } from 'esbuild';
 const here = dirname(fileURLToPath(import.meta.url));
 export const pluginRoot = resolve(here, '..');
 export const bundlePath = resolve(pluginRoot, '../claude-code/server/wf-agent.mjs');
-/** The copy the Grok Bot plugin ships (its folder must be installable by itself). */
+export const codexBundlePath = resolve(pluginRoot, '../codex/server/wf-agent.mjs');
 export const grokbotBundlePath = resolve(pluginRoot, '../grokbot/server/wf-agent.mjs');
 
 const BANNER = [
@@ -30,7 +29,7 @@ export async function bundleText(): Promise<string> {
     write: false,
     platform: 'node',
     format: 'esm',
-    target: 'node24',
+    target: 'node20',
     legalComments: 'none',
     banner: { js: BANNER },
     logLevel: 'silent',
@@ -43,7 +42,7 @@ export async function bundleText(): Promise<string> {
 
 if (import.meta.main) {
   const text = await bundleText();
-  for (const path of [bundlePath, grokbotBundlePath]) {
+  for (const path of [bundlePath, codexBundlePath, grokbotBundlePath]) {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, text, { mode: 0o755 });
     process.stdout.write(`${path} (${text.length} bytes)\n`);

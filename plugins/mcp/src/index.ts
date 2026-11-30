@@ -6,8 +6,17 @@ export { ConfigError, loadConfig, type PluginConfig } from './config.ts';
 export { EventPump, inboxItemText } from './events.ts';
 export { FileTransfers } from './files.ts';
 export { describeIdentity } from './identity.ts';
-export { HOW_TO_WORK } from './instructions.ts';
-export { CHANNEL_CAPABILITY, CHANNEL_INSTRUCTIONS, CHANNEL_NOTIFICATION, createServer, resultText, SERVER_NAME, serve } from './mcp.ts';
+export { CODEX_HOW_TO_WORK, HOW_TO_WORK } from './instructions.ts';
+export {
+  CHANNEL_CAPABILITY,
+  CHANNEL_INSTRUCTIONS,
+  CHANNEL_NOTIFICATION,
+  createServer,
+  INBOX_RESOURCE_URI,
+  resultText,
+  SERVER_NAME,
+  serve,
+} from './mcp.ts';
 export { describeError, describeProblem } from './refusal.ts';
 export {
   groupTitles,

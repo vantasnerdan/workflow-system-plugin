@@ -4169,6 +4169,12 @@ export const reference = [
           description: '',
         },
         {
+          path: 'decision.member',
+          type: 'Member',
+          required: true,
+          description: '',
+        },
+        {
           path: 'decision.kind',
           type: '"decision" | "preapproval"',
           required: true,
@@ -21251,6 +21257,13 @@ export const reference = [
           type: 'ApprovalsItem[]',
           required: true,
           description: '',
+        },
+        {
+          path: 'deciders',
+          type: 'object[]',
+          required: true,
+          description:
+            'Approval steps: everyone who may decide (the approver list, mandatory members and deputies), each by name, decided or not; empty for any other step',
         },
         {
           path: 'files',

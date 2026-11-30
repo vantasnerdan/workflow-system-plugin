@@ -298,6 +298,7 @@ export async function startFakeSite(): Promise<FakeSite> {
           unmet: s.id === steps.gated.id ? ['No final file yet'] : [],
         },
         approvals: [],
+        deciders: [],
         files: [],
         participants: [],
         timers: [],

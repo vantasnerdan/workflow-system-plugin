@@ -5,6 +5,7 @@
  * whether or not push works. A refusal that will not change by retrying (paused, key revoked or
  * expired, owner inactive) stops the stream and is reported once.
  */
+import { setTimeout as wait } from 'node:timers/promises';
 import { isWfError, type Schemas, type WfClient, type WfError } from '@wf/client';
 import type { StateStore } from './state.ts';
 
@@ -91,17 +92,11 @@ export class EventPump {
       }
       this.setConnected(false);
       if (this.abort.signal.aborted) break;
-      await new Promise((resolve) => {
-        const timer = setTimeout(resolve, delay);
-        this.abort.signal.addEventListener(
-          'abort',
-          () => {
-            clearTimeout(timer);
-            resolve(undefined);
-          },
-          { once: true },
-        );
-      });
+      try {
+        await wait(delay, undefined, { signal: this.abort.signal });
+      } catch (error) {
+        if (!this.abort.signal.aborted) throw error;
+      }
       delay = Math.min(max, delay * 2);
     }
     this.setConnected(false);
